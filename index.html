@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Você é a melhor mãe e namorada do mundo</title>
+  <style>
+    :root{--bg:#FFF7FB;--card:#fff;--accent:#ff5c8a;--muted:#6b6b6b}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; margin:0; min-height:100vh; background:linear-gradient(180deg,#fff 0%,var(--bg) 100%); color:#222}
+    .wrap{max-width:920px;margin:32px auto;padding:28px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(255,255,255,0.7));box-shadow:0 10px 30px rgba(0,0,0,0.06);position:relative;overflow:hidden}
+    header{display:flex;gap:18px;align-items:center}
+    .logo{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff,#ffe6f0 40%,#ffdbea);display:flex;align-items:center;justify-content:center;font-size:46px}
+    h1{margin:0;font-size:28px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(12,12,12,0.05)}
+
+    .heart-row{display:flex;gap:10px;flex-wrap:wrap}
+    .heart{width:64px;height:64px;border-radius:12px;background:linear-gradient(180deg,#ff8fb3,#ff5c8a);display:flex;align-items:center;justify-content:center;font-size:30px;color:#fff;cursor:pointer;transform:translateY(0);transition:transform .18s ease}
+    .heart:active{transform:translateY(4px)}
+
+    .big-message{font-size:22px;margin:8px 0}
+
+    .photos{display:flex;flex-direction:column;gap:12px}
+    .photo-row{display:flex;gap:12px}
+    .thumb{width:100px;height:100px;border-radius:10px;background:#f6f6f6;border:2px solid #f0d6e0;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+
+    .msg-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .msg{padding:10px;border-radius:8px;background:linear-gradient(90deg,#fff,#fff5f8);border:1px solid #ffe0ef}
+
+    .actions{display:flex;gap:8px;margin-top:12px}
+    button{padding:10px 12px;border-radius:10px;border:0;cursor:pointer;background:var(--accent);color:#fff;font-weight:600}
+    button.ghost{background:transparent;color:var(--accent);border:2px solid rgba(255,92,138,0.12)}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    /* floating hearts */
+    .float-heart{position:absolute;pointer-events:none;font-size:24px;animation:floatUp 6s linear infinite;opacity:0.9}
+    @keyframes floatUp{0%{transform:translateY(60vh) scale(.9);opacity:0}10%{opacity:1}100%{transform:translateY(-20vh) scale(1.4);opacity:0}}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);backdrop-filter:blur(2px);visibility:hidden;opacity:0;transition:opacity .18s ease,visibility .18s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal-card{width:calc(100% - 64px);max-width:540px;background:#fff;border-radius:12px;padding:20px;text-align:center}
+    .modal-card h2{margin-top:0}
+    .close{margin-top:12px;padding:8px 12px;border-radius:8px;border:0;background:#eee;cursor:pointer}
+
+    @media(max-width:840px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">💕</div>
+      <div>
+        <h1>Para a melhor namorada e mãe do mundo inteiro!</h1>
+        <p class="lead">Uma surpresa feita com carinho. Clique nos corações ou nas fotos para ver mensagens especiais.</p>
+      </div>
+    </header>
+
+    <main class="grid" style="margin-top:16px">
+      <section>
+        <div class="card">
+          <div class="big-message">Oi amor — você é a melhor mãe e namorada do mundo! ❤️</div>
+          <div class="heart-row" id="hearts">
+            <div class="heart" data-msg="Teu abraço cura qualquer cansaço.">💗</div>
+            <div class="heart" data-msg="Você torna nossa casa um lar cheio de amor.">💖</div>
+            <div class="heart" data-msg="Obrigado por cada cuidado, cada história antes de dormir.">💘</div>
+            <div class="heart" data-msg="Seu sorriso ilumina nossos dias." style="background:linear-gradient(180deg,#ffd1e6,#ff8fb3)">❣️</div>
+          </div>
+
+          <div class="msg-list" id="msgList">
+            <div class="msg">Clique em um coração para ver uma mensagem especial.</div>
+          </div>
+
+          <div class="actions">
+            <button id="confettiBtn">Soltar confete</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+        <div class="card">
+          <strong>Dicas:</strong>
+          <ul style="margin:8px 0 0 18px;color:var(--muted)">
+            <li>Clique nos corações para ler mensagens.</li>
+            <li>Clique nas fotos para abrir mensagens personalizadas.</li>
+            <li>Clique em "Soltar confete" para uma surpresa divertida.</li>
+          </ul>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <h3>Fotos & Mensagens</h3>
+          <div class="photos" id="photosArea">
+            <div class="photo-row">
+              <div class="thumb" data-msg="A tua paciência com nosso filho é um exemplo de amor todos os dias."><img src="foto1.jpg" alt="Foto 1"></div>
+              <div class="thumb" data-msg="Cada dia ao teu lado é um presente. Te amo!"><img src="foto2.jpg" alt="Foto 2"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div>Feito com muito amor por alguém que te admira bastante. Feliz 11 meses 💞</div>
+    </footer>
+
+    <!-- modal -->
+    <div class="modal" id="modal">
+      <div class="modal-card">
+        <h2 id="modalTitle">Mensagem</h2>
+        <p id="modalText" style="margin:10px 0 0"></p>
+        <button class="close" id="closeModal">Fechar</button>
+      </div>
+    </div>
+
+    <canvas id="confettiCanvas" style="position:absolute;inset:0;pointer-events:none;z-index:5"></canvas>
+  </div>
+
+  <script>
+    // Hearts click
+    document.querySelectorAll('.heart').forEach(h=>{
+      h.addEventListener('click',()=>{
+        const msg = h.dataset.msg || 'Você é incrível!';
+        showModal('Só para você', msg);
+        addMessage(msg);
+        spawnFloatHeart(h.textContent);
+      })
+    })
+
+    // Thumbnails (fotos fixas)
+    document.getElementById('photosArea').addEventListener('click',e=>{
+      const t = e.target.closest('.thumb');
+      if(!t) return;
+      const msg = t.dataset.msg || 'Momentos especiais com você.';
+      showModal('Foto & lembrança', msg);
+    })
+
+    // Adiciona mensagens na lista
+    function addMessage(m){
+      const box = document.createElement('div');
+      box.className='msg';
+      box.textContent = m;
+      const list = document.getElementById('msgList');
+      list.prepend(box);
+    }
+
+    // Modal
+    function showModal(title,msg){
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalText').textContent = msg;
+      document.getElementById('modal').classList.add('show');
+    }
+    document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('modal').classList.remove('show'))
+    document.getElementById('modal').addEventListener('click',e=>{ if(e.target===document.getElementById('modal')) document.getElementById('modal').classList.remove('show') })
+
+    // Floating hearts
+    function spawnFloatHeart(content){
+      const el = document.createElement('div');
+      el.className='float-heart';
+      el.style.left = (20 + Math.random()*70) + '%';
+      el.style.fontSize = (16 + Math.random()*28) + 'px';
+      el.style.animationDuration = (4 + Math.random()*4)+'s';
+      el.textContent = content || '❤';
+      document.querySelector('.wrap').appendChild(el);
+      setTimeout(()=>el.remove(),8000);
+    }
+
+    // Confetti
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+    function resize(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight }
+    window.addEventListener('resize',resize); resize();
+
+    function random(min,max){ return Math.random()*(max-min)+min }
+    function makeConfetti(){
+      const pieces = [];
+      const colors = ['#ff5c8a','#ffd1e6','#ffb3c7','#ff8fb3','#fff199','#c8ffd6'];
+      for(let i=0;i<120;i++){
+        pieces.push({x:random(0,confettiCanvas.width),y:random(-confettiCanvas.height,0),w:random(6,12),h:random(8,18),vx:random(-1.5,1.5),vy:random(2,6),c:colors[Math.floor(Math.random()*colors.length)],r:random(0,Math.PI*2)})
+      }
+      let raf;
+      function draw(){ ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); for(const p of pieces){ p.x+=p.vx; p.y+=p.vy; p.r+=0.1; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); } raf=requestAnimationFrame(()=>{ if(pieces.some(p=>p.y<confettiCanvas.height+50)) draw(); else cancelAnimationFrame(raf) }); }
+      draw();
+    }
+    document.getElementById('confettiBtn').addEventListener('click',()=>{ makeConfetti(); spawnFloatHeart('🎉'); })
+
+    // easter egg no logo
+    document.querySelector('.logo').addEventListener('click',()=>{
+      showModal('Te amo', 'Você é a melhor mãe e namorada que eu poderia sonhar. Obrigado por tudo.');
+    })
+  </script>
+</body>
+</html>
